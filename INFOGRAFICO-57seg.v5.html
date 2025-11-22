@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle - Casa 105m²</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4;
+            color: #1f2937;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scrollbar personalizada */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Estilo dos Cards KPI */
+        .kpi-card {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: #34d399;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1b4332, #52b788);
+        }
+
+        /* Estilo do Menu */
+        .nav-container {
+            background-color: #f3f4f6;
+            padding: 0.35rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            flex-wrap: nowrap;
+            gap: 0.5rem;
+            box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .nav-btn {
+            border-radius: 9999px;
+            padding: 0.5rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #4b5563;
+            transition: all 0.2s ease;
+            border: none;
+            background: transparent;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+        }
+        .nav-btn:hover {
+            background-color: rgba(0,0,0,0.05);
+            color: #111827;
+        }
+        .nav-btn.active {
+            background-color: #1b4332; 
+            color: white;
+            box-shadow: 0 2px 4px -1px rgba(27, 67, 50, 0.3);
+        }
+        .nav-btn i {
+            font-size: 1.1rem;
+        }
+
+        .chart-container {
+            position: relative; 
+            width: 100%; 
+            height: 100%;
+            min-height: 300px;
+        }
+        
+        /* Controle do Header */
+        #main-header {
+            transition: all 0.4s ease-in-out;
+            overflow: hidden;
+        }
+        .header-hidden {
+            opacity: 0;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        #content-area {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body class="antialiased p-4 md:p-6 h-screen box-border">
+    
+    <!-- Header -->
+    <header id="main-header" class="text-center mb-4 shrink-0">
+        <div class="inline-block p-1 px-3 rounded-full bg-green-100 text-green-800 text-xs font-bold tracking-wide uppercase mb-2">Estudo de Caso</div>
+        <h1 class="text-3xl md:text-5xl font-bold text-[#1b4332] tracking-tight">Gestão de Obra: Residência 105m²</h1>
+        <p class="text-base text-gray-500 font-light mt-1">Planejamento, Orçamento e Controle Visual</p>
+    </header>
+
+    <!-- KPIs e Menu -->
+    <div class="shrink-0 flex flex-col gap-5 mb-4">
+        <!-- Cartões de KPI -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="kpi-card group">
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="text-green-600 bg-green-50 p-2 rounded-full">
+                        <i class="ph ph-currency-dollar text-xl"></i>
+                    </div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Investimento Total</h3>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">R$ 276 mil</p>
+            </div>
+            <div class="kpi-card group">
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="text-blue-600 bg-blue-50 p-2 rounded-full">
+                        <i class="ph ph-ruler text-xl"></i>
+                    </div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Custo por m²</h3>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">R$ 2.625</p>
+            </div>
+            <div class="kpi-card group relative"> 
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="text-orange-600 bg-orange-50 p-2 rounded-full">
+                        <i class="ph ph-calendar-check text-xl"></i>
+                    </div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Prazo</h3>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">188 Dias*</p>
+                <span class="absolute bottom-1 right-3 text-[10px] text-gray-400">*Técnico</span>
+            </div>
+             <div class="kpi-card group">
+                <div class="flex items-center gap-2 mb-1">
+                    <div class="text-purple-600 bg-purple-50 p-2 rounded-full">
+                        <i class="ph ph-house-line text-xl"></i>
+                    </div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Área</h3>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">105 m²</p>
+            </div>
+        </div>
+
+        <!-- Menu de Navegação -->
+        <div class="flex justify-center">
+            <nav class="nav-container">
+                <button id="btn-projeto" class="nav-btn active"><i class="ph ph-info mr-2"></i> Projeto</button>
+                <button id="btn-cronograma" class="nav-btn"><i class="ph ph-clock mr-2"></i> Cronograma</button>
+                <button id="btn-financeiro" class="nav-btn"><i class="ph ph-chart-pie-slice mr-2"></i> Financeiro</button>
+                <button id="btn-curva-abc" class="nav-btn"><i class="ph ph-chart-bar mr-2"></i> Curva ABC</button>
+                <button id="btn-insumos" class="nav-btn"><i class="ph ph-list-dashes mr-2"></i> Insumos</button>
+                <button id="btn-video-3d" class="nav-btn"><i class="ph ph-cube mr-2"></i> Tour 3D</button>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Área de Conteúdo Principal -->
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 flex-1 overflow-hidden flex flex-col relative">
+        <div id="content-scroll-area" class="overflow-y-auto custom-scroll p-6 h-full">
+            
+            <!-- VIEW 1: PROJETO -->
+            <div id="view-projeto" class="view-content fade-in h-full flex flex-col justify-center">
+                <div class="max-w-5xl mx-auto w-full">
+                    <div class="text-center mb-10">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-4 flex items-center justify-center">
+                            <i class="ph ph-info text-green-700 mr-3"></i> Resumo do Projeto
+                        </h2>
+                        <p class="text-lg text-gray-600 leading-relaxed max-w-3xl mx-auto">
+                            Construção de residência unifamiliar de <strong>105 m²</strong> em dois pavimentos. O sistema construtivo é alvenaria convencional com acabamento padrão médio. Este painel consolida os dados de planejamento (EAP), cronograma (Gantt) e orçamento (SINAPI/BDI).
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Pavimento Térreo -->
+                        <div class="bg-gray-50 p-8 rounded-2xl border-l-8 border-green-600 hover:shadow-lg transition">
+                            <h3 class="text-sm font-bold uppercase text-gray-500 mb-6 text-center tracking-widest">Pavimento Térreo (72,2 m²)</h3>
+                            <div class="grid grid-cols-2 gap-6 text-base text-gray-700 font-medium">
+                                <div class="flex items-center"><i class="ph-fill ph-car mr-3 text-green-700 text-xl"></i> Garagem: 30,75 m²</div>
+                                <div class="flex items-center"><i class="ph-fill ph-armchair mr-3 text-green-700 text-xl"></i> Sala Estar: 22,50 m²</div>
+                                <div class="flex items-center"><i class="ph-fill ph-cooking-pot mr-3 text-green-700 text-xl"></i> Cozinha: 10,50 m²</div>
+                                <div class="flex items-center"><i class="ph-fill ph-toilet mr-3 text-green-700 text-xl"></i> Lavabo: 3,00 m²</div>
+                            </div>
+                        </div>
+                        <!-- Pavimento Superior -->
+                        <div class="bg-gray-50 p-8 rounded-2xl border-l-8 border-blue-600 hover:shadow-lg transition">
+                            <h3 class="text-sm font-bold uppercase text-gray-500 mb-6 text-center tracking-widest">Pavimento Superior (32,7 m²)</h3>
+                            <div class="grid grid-cols-2 gap-6 text-base text-gray-700 font-medium">
+                                <div class="flex items-center"><i class="ph-fill ph-bed mr-3 text-blue-700 text-xl"></i> Quarto 1: 12,00 m²</div>
+                                <div class="flex items-center"><i class="ph-fill ph-bed mr-3 text-blue-700 text-xl"></i> Quarto 2: 8,55 m²</div>
+                                <div class="flex items-center"><i class="ph-fill ph-shower mr-3 text-blue-700 text-xl"></i> Banheiro: 4,35 m²</div>
+                                <div class="flex items-center"><i class="ph-fill ph-stairs mr-3 text-blue-700 text-xl"></i> Hall: 7,80 m²</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: CRONOGRAMA (FLUXOGRAMA NUMERADO) -->
+            <div id="view-cronograma" class="view-content hidden fade-in h-full flex flex-col">
+                <div class="flex justify-between items-center mb-4 shrink-0 border-b border-gray-100 pb-2">
+                    <h2 class="text-2xl font-bold text-gray-800">Fluxo Executivo da Obra</h2>
+                    <span class="text-sm bg-green-100 text-green-800 px-3 py-1.5 rounded-lg font-semibold">Total Estimado: 188 Dias</span>
+                </div>
+                 <!-- Grid de 4 colunas para caber tudo na tela -->
+                 <div id="timeline-container-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 flex-1 content-start pt-2">
+                     <!-- Javascript vai preencher aqui -->
+                 </div>
+            </div>
+
+            <!-- VIEW 3: FINANCEIRO -->
+            <div id="view-financeiro" class="view-content hidden fade-in h-full flex flex-col">
+                <div class="mb-4 text-center shrink-0">
+                    <h2 class="text-2xl font-bold text-gray-800">Composição do Preço</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
+                    <div class="md:col-span-2 h-full min-h-[300px]">
+                        <div class="chart-container">
+                            <canvas id="financeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="flex flex-col justify-center space-y-4 overflow-y-auto pr-2">
+                        <div class="p-5 bg-emerald-50 rounded-xl border border-emerald-100">
+                            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wide">Custo Direto</span>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">R$ 193.650</p>
+                            <p class="text-xs text-gray-500 mt-1">SINAPI (Mat. + M.O.)</p>
+                        </div>
+                        <div class="p-5 bg-teal-50 rounded-xl border border-teal-100">
+                            <span class="text-xs font-bold text-teal-600 uppercase tracking-wide">BDI (25%)</span>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">R$ 48.412</p>
+                            <p class="text-xs text-gray-500 mt-1">Lucro e Impostos</p>
+                        </div>
+                         <div class="p-5 bg-green-50 rounded-xl border border-green-100">
+                            <span class="text-xs font-bold text-green-600 uppercase tracking-wide">Custos Extras</span>
+                            <p class="text-2xl font-bold text-gray-800 mt-1">R$ 33.600</p>
+                            <p class="text-xs text-gray-500 mt-1">Projetos e Taxas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 4: CURVA ABC -->
+            <div id="view-curva-abc" class="view-content hidden fade-in h-full flex flex-col">
+                <div class="text-center mb-4 shrink-0">
+                    <h2 class="text-2xl font-bold text-gray-800">Análise de Custos - Curva ABC</h2>
+                </div>
+                <div class="flex-1 min-h-0 relative">
+                    <div class="chart-container">
+                        <canvas id="abcChart"></canvas>
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-center gap-6 text-sm shrink-0">
+                    <div class="flex items-center bg-red-50 px-3 py-1 rounded-lg border border-red-100"><span class="w-3 h-3 rounded-full bg-red-500 mr-2"></span><strong class="text-red-700">Classe A</strong> (80%)</div>
+                    <div class="flex items-center bg-yellow-50 px-3 py-1 rounded-lg border border-yellow-100"><span class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></span><strong class="text-yellow-700">Classe B</strong> (15%)</div>
+                    <div class="flex items-center bg-green-50 px-3 py-1 rounded-lg border border-green-100"><span class="w-3 h-3 rounded-full bg-green-500 mr-2"></span><strong class="text-green-700">Classe C</strong> (5%)</div>
+                </div>
+            </div>
+
+            <!-- VIEW 5: INSUMOS -->
+            <div id="view-insumos" class="view-content hidden fade-in flex flex-col h-full">
+                <div class="flex justify-between items-center mb-4 shrink-0">
+                    <h2 class="text-2xl font-bold text-gray-800">Banco de Dados</h2>
+                    <div class="flex gap-3">
+                        <select id="filter-phase" class="bg-gray-50 border border-gray-300 text-sm rounded-lg p-2 focus:ring-green-500"><option value="all">Todas as Fases</option></select>
+                        <select id="filter-type" class="bg-gray-50 border border-gray-300 text-sm rounded-lg p-2 focus:ring-green-500"><option value="all">Tipo</option><option value="Material">Material</option><option value="Mão de Obra">Mão de Obra</option></select>
+                    </div>
+                </div>
+                <div class="flex-1 overflow-auto border rounded-xl custom-scroll shadow-inner">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-[#1b4332] sticky top-0 z-10">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">Item / Descrição</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">Unidade</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">Quantidade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="materials-table-body" class="bg-white divide-y divide-gray-200 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 6: VÍDEO 3D -->
+            <div id="view-video-3d" class="view-content hidden fade-in h-full flex items-center justify-center">
+                <div class="w-full max-w-5xl bg-black rounded-2xl overflow-hidden shadow-2xl ring-4 ring-gray-100">
+                    <div style="padding-top: 56.25%; position: relative;">
+                        <video id="video-3d" class="absolute top-0 left-0 w-full h-full object-cover" controls loop muted playsinline src="https://imgur.com/hg23sug.mp4">
+                            Seu navegador não suporta vídeo.
+                        </video>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        
+        // Configurações globais de ChartJS
+        Chart.defaults.font.size = 13;
+        Chart.defaults.maintainAspectRatio = false;
+
+        let financeChartInstance = null;
+        let abcChartInstance = null;
+
+        const financialData = {
+            labels: ['Custo Direto (SINAPI)', 'BDI (25%)', 'Custos Extras'],
+            values: [193650.44, 48412.61, 33600.00]
+        };
+
+        const timelineData = [
+            { id: '1.0', name: 'Serviços Preliminares', start: 1, duration: 20 },
+            { id: '2.0', name: 'Fundação', start: 21, duration: 20 },
+            { id: '3.0', name: 'Superestrutura', start: 41, duration: 25 },
+            { id: '4.0', name: 'Alvenaria', start: 66, duration: 20 },
+            { id: '5.0', name: 'Cobertura', start: 86, duration: 15 },
+            { id: '6.0', name: 'Instalações', start: 86, duration: 25 },
+            { id: '7.0', name: 'Acabamentos e Pintura', start: 111, duration: 50 },
+            { id: '10.0', name: 'Limpeza e Entrega', start: 161, duration: 3 }
+        ];
+        
+        const insumosData = [
+            { phase: "Fundação e Estrutura", type: "Material", desc: "Aço CA-50, 10,0 mm", unit: "kg", qty: "600" },
+            { phase: "Fundação e Estrutura", type: "Material", desc: "Cimento Portland CPII-32", unit: "SC 50kg", qty: "550" },
+            { phase: "Fundação e Estrutura", type: "Material", desc: "Areia média", unit: "m³", qty: "25" },
+            { phase: "Fundação e Estrutura", type: "Material", desc: "Pedra britada nº1", unit: "m³", qty: "16" },
+            { phase: "Fundação e Estrutura", type: "Mão de Obra", desc: "Pedreiro", unit: "h", qty: "300" },
+            { phase: "Fundação e Estrutura", type: "Mão de Obra", desc: "Servente", unit: "h", qty: "300" },
+            { phase: "Alvenaria", type: "Material", desc: "Bloco cerâmico 9x19x19", unit: "un", qty: "7000" },
+            { phase: "Alvenaria", type: "Mão de Obra", desc: "Pedreiro", unit: "h", qty: "250" },
+            { phase: "Cobertura", type: "Material", desc: "Telha Fibrocimento 6mm", unit: "m²", qty: "50" },
+            { phase: "Cobertura", type: "Material", desc: "Madeiramento (Viga/Caibro/Ripa)", unit: "m", qty: "685" },
+            { phase: "Instalações", type: "Material", desc: "Cabos Elétricos (Diversos)", unit: "m", qty: "900" },
+            { phase: "Instalações", type: "Material", desc: "Tubos PVC (Esgoto/Água)", unit: "br", qty: "24" },
+            { phase: "Acabamentos", type: "Material", desc: "Piso Cerâmico PEI-4", unit: "m²", qty: "116" },
+            { phase: "Acabamentos", type: "Material", desc: "Tinta Látex Acrílica", unit: "Lata", qty: "3" },
+            { phase: "Acabamentos", type: "Mão de Obra", desc: "Pintor", unit: "h", qty: "180" },
+            { phase: "Acabamentos", type: "Mão de Obra", desc: "Ladrilheiro", unit: "h", qty: "115" },
+        ];
+        
+        const views = document.querySelectorAll('.view-content');
+        const buttons = document.querySelectorAll('.nav-btn');
+        const header = document.getElementById('main-header');
+
+        function switchView(viewId) {
+            const videoPlayer = document.getElementById('video-3d');
+            if (videoPlayer) videoPlayer.pause();
+
+            views.forEach(view => {
+                view.classList.add('hidden');
+                view.classList.remove('fade-in');
+            });
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            const activeView = document.getElementById(viewId);
+            if (activeView) {
+                activeView.classList.remove('hidden');
+                activeView.classList.add('fade-in');
+            }
+            
+            const activeBtnId = viewId.replace('view-', 'btn-');
+            const activeBtn = document.getElementById(activeBtnId);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            // Lógica do Header: Mostrar APENAS se for 'view-projeto'
+            if (viewId === 'view-projeto') {
+                header.classList.remove('header-hidden');
+            } else {
+                header.classList.add('header-hidden');
+            }
+
+            setTimeout(() => {
+                if (viewId === 'view-financeiro' && !financeChartInstance) renderFinanceChart();
+                if (viewId === 'view-curva-abc' && !abcChartInstance) renderAbcChart();
+            }, 100);
+        }
+
+        buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                const viewId = button.id.replace('btn-', 'view-');
+                switchView(viewId);
+            });
+        });
+
+        function renderFinanceChart() {
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            financeChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: financialData.labels,
+                    datasets: [{
+                        data: financialData.values,
+                        backgroundColor: ['#10b981', '#34d399', '#6ee7b7'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'left', labels: { usePointStyle: true, boxWidth: 12, font: { size: 13 } } }
+                    }
+                }
+            });
+        }
+        
+        // RENDERIZAR EM GRID NUMERADO COM SETAS
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container-grid');
+            container.innerHTML = '';
+            timelineData.forEach((task, index) => {
+                const itemDiv = document.createElement('div');
+                
+                // Lógica visual da seta: aparece em todos exceto no último
+                const arrowHtml = (index < timelineData.length - 1) 
+                    ? `<div class="absolute -right-3 top-1/2 transform -translate-y-1/2 z-10 bg-white rounded-full p-1 border border-gray-200 shadow-sm hidden lg:block">
+                         <i class="ph-bold ph-arrow-right text-green-600"></i>
+                       </div>` 
+                    : '';
+
+                itemDiv.className = 'relative bg-gray-50 p-5 rounded-xl border border-gray-200 hover:border-green-300 transition shadow-sm flex flex-col justify-between h-32';
+                
+                itemDiv.innerHTML = `
+                    ${arrowHtml}
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <div class="flex items-center gap-3">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-full bg-green-600 text-white font-bold text-sm shadow-md">${String(index + 1).padStart(2, '0')}</span>
+                                <span class="text-xs font-bold bg-green-100 text-green-800 px-2 py-0.5 rounded-md text-nowrap">${task.duration} Dias</span>
+                            </div>
+                        </div>
+                        <h4 class="text-base font-bold text-gray-800 leading-tight ml-1">${task.name}</h4>
+                    </div>
+                    
+                    <div class="mt-2 ml-1">
+                         <div class="text-xs text-gray-500 flex items-center gap-2 font-medium mb-1">
+                            <i class="ph-fill ph-calendar-blank"></i> Dia ${task.start} - ${task.start + task.duration - 1}
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-1.5">
+                            <div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+        
+        function renderAbcChart() {
+            const abcDataRaw = [
+                 { item: 'Mão de Obra', cost: 94151 },
+                 { item: 'Aço e Concreto', cost: 27440 },
+                 { item: 'Revestimentos', cost: 15680 },
+                 { item: 'Alvenaria', cost: 11760 },
+                 { item: 'Acabamentos', cost: 11760 },
+                 { item: 'Outros', cost: 32000 },
+            ];
+            
+            const ctx = document.getElementById('abcChart').getContext('2d');
+            abcChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: abcDataRaw.map(d => d.item),
+                    datasets: [{
+                        label: 'Custo (R$)',
+                        data: abcDataRaw.map(d => d.cost),
+                        backgroundColor: (ctx) => {
+                            const val = ctx.raw;
+                            if(val > 20000) return '#ef4444'; 
+                            if(val > 12000) return '#f59e0b'; 
+                            return '#22c55e'; 
+                        },
+                        borderRadius: 6,
+                        barPercentage: 0.65
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { borderDash: [4, 4] }, ticks: { font: { size: 12 } } },
+                        x: { grid: { display: false }, ticks: { font: { size: 12 } } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+        
+        const phaseFilter = document.getElementById('filter-phase');
+        const typeFilter = document.getElementById('filter-type');
+        const tableBody = document.getElementById('materials-table-body');
+        
+        function populateFilters() {
+            const phases = [...new Set(insumosData.map(item => item.phase))];
+            phases.forEach(phase => {
+                const option = document.createElement('option');
+                option.value = phase;
+                option.textContent = phase;
+                phaseFilter.appendChild(option);
+            });
+        }
+
+        function renderInsumosTable() {
+            const selectedPhase = phaseFilter.value;
+            const selectedType = typeFilter.value;
+            tableBody.innerHTML = '';
+
+            const filteredData = insumosData
+                .filter(item => (selectedPhase === 'all' || item.phase === selectedPhase))
+                .filter(item => (selectedType === 'all' || item.type === selectedType));
+
+            if (filteredData.length === 0) {
+                 tableBody.innerHTML = `<tr><td colspan="3" class="text-center p-6 text-gray-400 italic">Nenhum item encontrado.</td></tr>`;
+                 return;
+            }
+            
+            filteredData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.className = index % 2 === 0 ? 'bg-white hover:bg-green-50 transition' : 'bg-gray-50 hover:bg-green-50 transition';
+                row.innerHTML = `
+                    <td class="px-4 py-2 whitespace-nowrap text-gray-700 font-medium flex items-center">
+                        ${item.type === 'Material' ? '<i class="ph-fill ph-cube text-gray-400 mr-2"></i>' : '<i class="ph-fill ph-user text-gray-400 mr-2"></i>'}
+                        ${item.desc}
+                    </td>
+                    <td class="px-4 py-2 whitespace-nowrap text-gray-500">${item.unit}</td>
+                    <td class="px-4 py-2 whitespace-nowrap font-bold text-[#1b4332]">${item.qty}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        typeFilter.addEventListener('change', renderInsumosTable);
+        phaseFilter.addEventListener('change', renderInsumosTable);
+
+        switchView('view-projeto');
+        renderTimeline();
+        populateFilters();
+        renderInsumosTable();
+    });
+</script>
+</body>
+</html>
